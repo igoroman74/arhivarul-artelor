@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arhivarul Artelor: Provocarea CZU - Biblioteca AMTAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-accent: #d4af37;
+            --velvet-red: #721c24;
+            --deep-navy: #0f172a;
+            --parchment: #fdfbf7;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a 70%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Animații și efecte vizuale pentru cărți și rafturi */
+        .book-card {
+            background: linear-gradient(135deg, #fffdf9 0%, #f3ece0 100%);
+            color: #1e293b;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3), inset 0 0 0 2px #d4af37;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .book-spine {
+            background: linear-gradient(90deg, rgba(0,0,0,0.18) 0%, rgba(255,255,255,0.2) 15%, rgba(0,0,0,0.05) 30%, transparent 100%);
+        }
+
+        .shelf-btn {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 6px 0 #070b14, 0 10px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.15s ease;
+        }
+
+        .shelf-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #d4af37;
+            box-shadow: 0 8px 0 #070b14, 0 14px 20px rgba(212, 175, 55, 0.2);
+            background: linear-gradient(180deg, #27354f 0%, #162036 100%);
+        }
+
+        .shelf-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #070b14, 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .shelf-correct {
+            background: linear-gradient(180deg, #15803d 0%, #14532d 100%) !important;
+            border-color: #4ade80 !important;
+            box-shadow: 0 4px 0 #052e16, 0 0 20px rgba(74, 222, 128, 0.5) !important;
+        }
+
+        .shelf-wrong {
+            background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
+            border-color: #f87171 !important;
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(24px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-float-in {
+            animation: floatIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .gold-glow {
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Bara de progres timp */
+        .timer-bar {
+            transition: width 0.1s linear, background-color 0.3s ease;
+        }
+
+        /* Scrollbar discret pentru ghidul CZU */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- Antet / Header -->
+    <header class="w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-amber-500/20">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+                <!-- Iconiță Lira / Carte -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    <path d="M9 10h6"/>
+                    <path d="M12 7v6"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-serif-title text-lg sm:text-xl font-bold text-amber-400 tracking-wide gold-glow">
+                    BIBLIOTECA AMTAP
+                </h1>
+                <p class="text-xs text-slate-400">Clasificarea Zecimală Universală (CZU) • Secția Arte</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-amber-400 transition" title="Sunet">
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+
+            <button onclick="openCzuGuide()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span>Ghid CZU</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Container Principal -->
+    <main class="w-full max-w-5xl mx-auto my-auto py-4 sm:py-6 flex-1 flex flex-col justify-center">
+
+        <!-- ECRAN DE START -->
+        <section id="startScreen" class="animate-float-in bg-slate-900/80 backdrop-blur-md border border-amber-500/30 rounded-3xl p-6 sm:p-10 text-center shadow-2xl max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4">
+                <span>Academia de Muzică, Teatru și Arte Plastice</span>
+            </div>
+            <h2 class="font-serif-title text-2xl sm:text-4xl font-extrabold text-white mb-4 leading-tight">
+                Arhivarul Artelor: <span class="text-amber-400">Provocarea CZU</span>
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+                Un nou lot de partituri, albume de artă, piese de teatru și tratate cinematografice a sosit la biblioteca academiei! Identifică indicele <strong class="text-amber-300">CZU (Clasa 7)</strong> corect pentru fiecare lucrare și așaz-o pe raftul potrivit.
+            </p>
+
+            <!-- Selectare Nivel Dificultate -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8 text-left">
+                <button onclick="selectDifficulty('student')" id="diff-student" class="diff-card p-4 rounded-2xl border-2 border-amber-400 bg-amber-500/15 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-amber-300 text-sm">Nivel I: Student</span>
+                        <span class="text-lg">🎓</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Diviziunile principale ale Clasei 7 (72, 73, 75, 78, 792...).</p>
+                </button>
+
+                <button onclick="selectDifficulty('masterand')" id="diff-masterand" class="diff-card p-4 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-amber-500/50 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-white text-sm">Nivel II: Masterand</span>
+                        <span class="text-lg">🎼</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Subdiviziuni detaliate: instrumente, genuri vocale, grafică, regie.</p>
+                </button>
+
+                <button onclick="selectDifficulty('bibliotecar')" id="diff-bibliotecar" class="diff-card p-4 rounded-2xl border border-slate-700 bg-slate-800/60 hover:border-amber-500/50 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-white text-sm">Nivel III: Arhivar Șef</span>
+                        <span class="text-lg">🏛️</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Toate cotele, inclusiv indici auxiliari (091 Istorie, 075 Manuale).</p>
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-base sm:text-lg shadow-xl shadow-amber-500/25 transform hover:-translate-y-0.5 transition cursor-pointer">
+                    Începe Catalogarea 📚
+                </button>
+                <button onclick="openCzuGuide()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition cursor-pointer">
+                    Consultă Tabelele CZU
+                </button>
+            </div>
+        </section>
+
+        <!-- ECRAN DE JOC -->
+        <section id="gameScreen" class="hidden flex-col gap-5">
+            <!-- Bara de statistici -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
+                <div class="text-center sm:text-left">
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-slate-400">Scor</span>
+                    <span id="scoreDisplay" class="text-lg sm:text-2xl font-extrabold text-amber-400">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-slate-400">Serie (Combo)</span>
+                    <span id="streakDisplay" class="text-lg sm:text-2xl font-extrabold text-emerald-400">0x</span>
+                </div>
+                <div class="text-center">
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-slate-400">Lucrare</span>
+                    <span id="progressDisplay" class="text-lg sm:text-2xl font-extrabold text-slate-200">1 / 10</span>
+                </div>
+                <div class="text-center sm:text-right">
+                    <span class="block text-[10px] sm:text-xs uppercase tracking-wider text-slate-400">Încercări</span>
+                    <div id="livesDisplay" class="text-base sm:text-xl mt-0.5 tracking-widest">❤️❤️❤️</div>
+                </div>
+            </div>
+
+            <!-- Bara de timp -->
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+                <div id="timerBar" class="timer-bar h-full bg-gradient-to-r from-amber-400 to-emerald-400 w-full"></div>
+            </div>
+
+            <!-- Zona Cărții / Documentului de clasificat -->
+            <div class="relative my-1">
+                <div id="bookContainer" class="book-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden max-w-3xl mx-auto">
+                    <!-- Cotor decorativ stânga -->
+                    <div class="book-spine absolute top-0 bottom-0 left-0 w-5 sm:w-7 border-r border-amber-900/15"></div>
+
+                    <div class="pl-4 sm:pl-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span id="domainBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-900/10 text-amber-900 border border-amber-900/20">
+                                <span>🎵</span> <span>Domeniu Artistic</span>
+                            </span>
+                            <span class="text-xs font-mono font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-1 rounded-md">
+                                Fișă Bibliografică AMTAP
+                            </span>
+                        </div>
+
+                        <h3 id="bookTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-slate-900 mb-2 leading-snug">
+                            Titlul lucrării apare aici
+                        </h3>
+                        <p id="bookAuthor" class="text-xs sm:text-sm font-semibold text-amber-800 mb-3">
+                            Autor / Compozitor / Regizor
+                        </p>
+                        <p id="bookDescription" class="text-sm sm:text-base text-slate-700 leading-relaxed bg-white/60 p-3.5 rounded-xl border border-amber-900/10">
+                            Descrierea conținutului lucrării pentru a ajuta la stabilirea indicelui CZU.
+                        </p>
+
+                        <!-- Zona de indiciu & feedback -->
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                            <button id="hintBtn" onclick="useHint()" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-200/70 hover:bg-amber-300/80 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                <span>💡</span> <span>Cere Indiciu (-50 pct)</span>
+                            </button>
+                            <span id="hintText" class="text-xs italic text-slate-600 hidden"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mesaj feedback rapid -->
+            <div id="feedbackBanner" class="hidden max-w-3xl mx-auto w-full rounded-2xl p-3.5 text-center text-sm font-semibold transition-all"></div>
+
+            <!-- Rafturile (Opțiunile CZU) -->
+            <div class="max-w-3xl mx-auto w-full">
+                <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2.5 text-center">
+                    Selectează raftul cu indicele CZU corespunzător:
+                </p>
+                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <!-- Butoanele se generează dinamic -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ECRAN DE FINAL -->
+        <section id="endScreen" class="hidden animate-float-in bg-slate-900/90 backdrop-blur-md border border-amber-500/30 rounded-3xl p-6 sm:p-10 text-center shadow-2xl max-w-2xl mx-auto">
+            <div id="endBadgeIcon" class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-4xl shadow-lg shadow-amber-500/30">
+                🏆
+            </div>
+            <h2 id="endTitle" class="font-serif-title text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                Catalogare Finalizată!
+            </h2>
+            <p id="endSubtitle" class="text-amber-300 font-semibold text-sm sm:text-base mb-6">
+                Grad obținut: Bibliotecar Emerit al AMTAP
+            </p>
+
+            <div class="grid grid-cols-3 gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 mb-6">
+                <div>
+                    <span class="block text-xs text-slate-400">Scor Final</span>
+                    <span id="finalScore" class="text-xl sm:text-2xl font-extrabold text-amber-400">0</span>
+                </div>
+                <div>
+                    <span class="block text-xs text-slate-400">Acuratețe</span>
+                    <span id="finalAccuracy" class="text-xl sm:text-2xl font-extrabold text-emerald-400">0%</span>
+                </div>
+                <div>
+                    <span class="block text-xs text-slate-400">Serie Maximă</span>
+                    <span id="finalMaxStreak" class="text-xl sm:text-2xl font-extrabold text-sky-400">0</span>
+                </div>
+            </div>
+
+            <!-- Rezumatul greșelilor pentru învățare -->
+            <div id="reviewContainer" class="hidden text-left mb-6 bg-slate-950/50 border border-slate-800 rounded-2xl p-4 max-h-48 overflow-y-auto">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
+                    Fișe de revizuit (Cote CZU corecte):
+                </h4>
+                <ul id="reviewList" class="space-y-2 text-xs text-slate-300"></ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="startGame()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition cursor-pointer">
+                    Joacă din nou 🔄
+                </button>
+                <button onclick="returnToMenu()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition cursor-pointer">
+                    Schimbă Nivelul
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Subsol -->
+    <footer class="w-full max-w-5xl mx-auto pt-3 border-t border-slate-800/80 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>© Biblioteca Academiei de Muzică, Teatru și Arte Plastice (AMTAP)</span>
+        <span>Clasa 7 CZU • Arte. Arhitectură. Divertisment. Sport</span>
+    </footer>
+
+    <!-- MODAL GHID CZU (Referință rapidă pentru jucători) -->
+    <div id="czuModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-float-in">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
+                <div>
+                    <h3 class="font-serif-title text-lg font-bold text-amber-400">Îndreptar CZU • Clasa 7 (Arte)</h3>
+                    <p class="text-xs text-slate-400">Structura utilizată în Biblioteca AMTAP</p>
+                </div>
+                <button onclick="closeCzuGuide()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-sm">
+                <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60">
+                    <h4 class="font-bold text-amber-300 mb-1">7.0 — Teoria generală a artei. Estetică</h4>
+                    <p class="text-xs text-slate-300">7.01 Estetică • 7.03 Perioade și stiluri artistice • 7.072 Critică de artă</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60">
+                    <h4 class="font-bold text-amber-300 mb-1">72 / 73 / 74 / 75 / 76 — Arte Plastice și Vizuale</h4>
+                    <ul class="text-xs text-slate-300 space-y-1 mt-1">
+                        <li><strong class="text-white">72:</strong> Arhitectură (726 Arhitectură religioasă)</li>
+                        <li><strong class="text-white">73:</strong> Arte plastice. Sculptură (730 Sculptură, 738 Ceramică)</li>
+                        <li><strong class="text-white">74:</strong> Desen. Design. Arte decorative (745/749 Artizanat, Mobilier)</li>
+                        <li><strong class="text-white">75:</strong> Pictură (75.04 Genuri: portret, peisaj; 75.05 Pictură murală)</li>
+                        <li><strong class="text-white">76:</strong> Arte grafice. Gravură</li>
+                        <li><strong class="text-white">77:</strong> Fotografie și procese similare</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60">
+                    <h4 class="font-bold text-amber-300 mb-1">78 — Muzică (Fondul principal AMTAP)</h4>
+                    <ul class="text-xs text-slate-300 space-y-1 mt-1">
+                        <li><strong class="text-white">78.01:</strong> Estetica și filosofia muzicii</li>
+                        <li><strong class="text-white">781:</strong> Teoria generală a muzicii (Armonie, Polifonie, Solfegiu)</li>
+                        <li><strong class="text-white">782:</strong> Muzică dramatică. Operă. Operetă</li>
+                        <li><strong class="text-white">783:</strong> Muzică religioasă / bisericească</li>
+                        <li><strong class="text-white">784:</strong> Muzică vocală (784.4 Cântece populare / Folclor muzical)</li>
+                        <li><strong class="text-white">785:</strong> Muzică instrumentală. Muzică simfonică și de cameră</li>
+                        <li><strong class="text-white">786 / 787 / 788 / 789:</strong> Instrumente (786 Claviatură/Pian, 787 Coarde/Vioară, 788 Suflători, 789 Percuție)</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/50 border border-slate-700/60">
+                    <h4 class="font-bold text-amber-300 mb-1">79 — Divertisment. Spectacole. Teatru. Film. Dans</h4>
+                    <ul class="text-xs text-slate-300 space-y-1 mt-1">
+                        <li><strong class="text-white">791:</strong> Cinematografie. Artă cinematografică. Film</li>
+                        <li><strong class="text-white">792:</strong> Teatru. Artă scenică (792.02 Tehnică teatrală/Regie, 792.8 Balet/Coregrafie)</li>
+                        <li><strong class="text-white">793.3:</strong> Artă coregrafică. Dans popular și de societate</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+                    <h4 class="font-bold text-amber-300 mb-1">Indici Auxiliari Comuni (Nivel Arhivar Șef)</h4>
+                    <p class="text-xs text-slate-300">
+                        <strong class="text-white">(091)</strong> Istorie (ex. 78(091) Istoria muzicii) • 
+                        <strong class="text-white">(075)</strong> Manuale / Cursuri universitare • 
+                        <strong class="text-white">(038)</strong> Dicționare / Enciclopedii • 
+                        <strong class="text-white">(478)</strong> Republica Moldova
+                    </p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/50 text-right">
+                <button onclick="closeCzuGuide()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                    Am înțeles, înapoi la lucru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // BAZA DE DATE CU LUCRĂRI SPECIFICE BIBLIOTECII AMTAP
+        // =========================================================================
+        const LIBRARY_CATALOG = [
+            // --- NIVEL I: STUDENT (Diviziuni principale) ---
+            {
+                level: 'student',
+                domain: 'Muzică',
+                icon: '🎼',
+                title: 'Tratat de armonie și teoria formelor muzicale',
+                author: 'Vasile Zagorschi',
+                description: 'Lucrare fundamentală destinată studenților conservatoarelor privind structura acordurilor, modulația și arhitectura formelor muzicale.',
+                correctCzu: '781',
+                correctLabel: 'Teoria generală a muzicii',
+                hint: 'Este o lucrare de teorie muzicală generală (nu un instrument anume).',
+                distractors: [
+                    { code: '75', label: 'Pictură' },
+                    { code: '792', label: 'Teatru. Artă scenică' },
+                    { code: '72', label: 'Arhitectură' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Arte Plastice',
+                icon: '🎨',
+                title: 'Culoare, lumină și compoziție în peisajul basarabean',
+                author: 'Mihai Grecu',
+                description: 'Album monografic și studiu tehnic despre utilizarea pigmenților în ulei și tehnicile mixte pe pânză.',
+                correctCzu: '75',
+                correctLabel: 'Pictură',
+                hint: 'Lucrarea tratează arta culorii pe pânză.',
+                distractors: [
+                    { code: '73', label: 'Sculptură' },
+                    { code: '78', label: 'Muzică' },
+                    { code: '791', label: 'Cinematografie' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Teatru',
+                icon: '🎭',
+                title: 'Munca actorului cu sine însuși',
+                author: 'Konstantin Stanislavski',
+                description: 'Sistemul clasic de pregătire a actorului pentru scena dramatică, memoria afectivă și construcția personajului.',
+                correctCzu: '792',
+                correctLabel: 'Teatru. Artă scenică',
+                hint: 'Se referă direct la arta dramatică și jocul scenic.',
+                distractors: [
+                    { code: '782', label: 'Operă. Muzică dramatică' },
+                    { code: '76', label: 'Arte grafice. Gravură' },
+                    { code: '74', label: 'Desen. Design' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Sculptură',
+                icon: '🗿',
+                title: 'Monumentalitatea formei în piatră și bronz',
+                author: 'Lazăr Dubinovschi',
+                description: 'Analiza volumului tridimensional, a modelajului în lut și a turnării în bronz în arta statuară.',
+                correctCzu: '73',
+                correctLabel: 'Arte plastice. Sculptură',
+                hint: 'Arta tridimensională a modelării pietrei și bronzului.',
+                distractors: [
+                    { code: '75', label: 'Pictură' },
+                    { code: '72', label: 'Arhitectură' },
+                    { code: '77', label: 'Fotografie' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Cinematografie',
+                icon: '🎬',
+                title: 'Montajul cinematografic și limbajul imaginii în mișcare',
+                author: 'Serghei Eisenstein',
+                description: 'Teoria cadrajului, a ritmului vizual și a regiei de film în cinematografia mondială.',
+                correctCzu: '791',
+                correctLabel: 'Cinematografie. Film',
+                hint: 'Este dedicată exclusiv celei de-a șaptea arte (filmul).',
+                distractors: [
+                    { code: '792', label: 'Teatru. Artă scenică' },
+                    { code: '77', label: 'Fotografie' },
+                    { code: '785', label: 'Muzică simfonică' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Arhitectură',
+                icon: '🏛️',
+                title: 'Patrimoniul arhitectural al Chișinăului istoric',
+                author: 'Alexandru Bernardazzi (Studii)',
+                description: 'Planuri, fațade și analiza stilului eclectic în construcția clădirilor publice și a lăcașurilor de cult.',
+                correctCzu: '72',
+                correctLabel: 'Arhitectură',
+                hint: 'Arta proiectării și construirii clădirilor.',
+                distractors: [
+                    { code: '73', label: 'Sculptură' },
+                    { code: '74', label: 'Design interior' },
+                    { code: '76', label: 'Gravură' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Grafică',
+                icon: '✒️',
+                title: 'Tehnici de xilogravură, litografie și acvaforte',
+                author: 'Ilie Bogdesco',
+                description: 'Ghid practic despre gravura în lemn și metal, ilustrația de carte și caligrafia artistică.',
+                correctCzu: '76',
+                correctLabel: 'Arte grafice. Gravură',
+                hint: 'Domeniul tiparului artistic și al gravurii.',
+                distractors: [
+                    { code: '75', label: 'Pictură' },
+                    { code: '77', label: 'Fotografie' },
+                    { code: '73', label: 'Sculptură' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Design & Arte Decorative',
+                icon: '🏺',
+                title: 'Tapiserii, covoare tradiționale și design vestimentar',
+                author: 'Elena Bontea',
+                description: 'Ornamentica textilă, arta decorativă aplicată și designul obiectelor de interior.',
+                correctCzu: '74',
+                correctLabel: 'Desen. Design. Arte decorative',
+                hint: 'Include desenul artistic, designul și artele aplicate.',
+                distractors: [
+                    { code: '72', label: 'Arhitectură' },
+                    { code: '792', label: 'Teatru' },
+                    { code: '784', label: 'Muzică vocală' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Fotografie',
+                icon: '📷',
+                title: 'Compoziția fotografică și arta portretului în alb-negru',
+                author: 'Henri Cartier-Bresson',
+                description: 'Despre „momentul decisiv”, expunere, optică și estetica imaginii fotografice.',
+                correctCzu: '77',
+                correctLabel: 'Fotografie',
+                hint: 'Arta captării imaginii cu ajutorul luminii și aparatului foto.',
+                distractors: [
+                    { code: '791', label: 'Cinematografie' },
+                    { code: '76', label: 'Arte grafice' },
+                    { code: '75', label: 'Pictură' }
+                ]
+            },
+            {
+                level: 'student',
+                domain: 'Estetică',
+                icon: '🏛️',
+                title: 'Estetica artelor și filosofia frumosului',
+                author: 'Tudor Vianu',
+                description: 'Reflecții generale asupra operei de artă, creației artistice și receptării estetice în toate artele.',
+                correctCzu: '7.01',
+                correctLabel: 'Teoria generală a artei. Estetică',
+                hint: 'Se aplică tuturor artelor la nivel teoretic general (7.01).',
+                distractors: [
+                    { code: '781', label: 'Teoria muzicii' },
+                    { code: '75', label: 'Pictură' },
+                    { code: '792', label: 'Teatru' }
+                ]
+            },
+
+            // --- NIVEL II: MASTERAND (Subdiviziuni detaliate) ---
+            {
+                level: 'masterand',
+                domain: 'Muzică Instrumentală',
+                icon: '🎹',
+                title: '24 Preludii și Fugi pentru pian (Clavirul bine temperat)',
+                author: 'Johann Sebastian Bach',
+                description: 'Partitură destinată studiului instrumentelor cu claviatură, polifoniei și tehnicii pianistice.',
+                correctCzu: '786',
+                correctLabel: 'Muzică pentru instrumente cu claviatură (Pian)',
+                hint: 'Instrumentele cu claviatură (pian, orgă, clavecin) au indicele 786.',
+                distractors: [
+                    { code: '787', label: 'Instrumente cu coarde (Vioară)' },
+                    { code: '788', label: 'Instrumente de suflat' },
+                    { code: '784', label: 'Muzică vocală' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Muzică Vocală / Folclor',
+                icon: '🎤',
+                title: 'Antologie de doine, balade și cântece populare moldovenești',
+                author: 'Culegere de folclor muzical',
+                description: 'Culegere de melodii vocale tradiționale culese din satele Republicii Moldova, cu texte poetice.',
+                correctCzu: '784.4',
+                correctLabel: 'Cântece populare. Folclor muzical',
+                hint: '784 este muzica vocală, iar subdiviziunea .4 indică cântecul popular.',
+                distractors: [
+                    { code: '782', label: 'Muzică dramatică. Operă' },
+                    { code: '785', label: 'Muzică simfonică' },
+                    { code: '783', label: 'Muzică bisericească' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Teatru Muzical',
+                icon: '🎭',
+                title: 'Luceafărul – Operă în patru acte (Partitură vocal-simfonică)',
+                author: 'Eugen Doga',
+                description: 'Lucrare dramatico-muzicală destinată scenei de operă, soliștilor, corului și orchestrei.',
+                correctCzu: '782',
+                correctLabel: 'Muzică dramatică. Operă. Operetă',
+                hint: 'Genul de operă combină muzica cu drama scenică sub indicele 782.',
+                distractors: [
+                    { code: '792', label: 'Teatru dramatic (fără muzică)' },
+                    { code: '785', label: 'Muzică instrumentală pură' },
+                    { code: '786', label: 'Muzică pentru pian' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Coregrafie & Balet',
+                icon: '🩰',
+                title: 'Arta coregrafică și regia spectacolului de balet clasic',
+                author: 'Agrippina Vaganova',
+                description: 'Metodica dansului clasic, pozițiile picioarelor, mișcarea scenică și montarea spectacolelor coregrafice.',
+                correctCzu: '792.8',
+                correctLabel: 'Balet. Coregrafie. Teatru coregrafic',
+                hint: 'Baletul este o ramură a artei scenice (792), având terminația .8.',
+                distractors: [
+                    { code: '785', label: 'Muzică de cameră' },
+                    { code: '791', label: 'Cinematografie' },
+                    { code: '781', label: 'Teoria muzicii' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Muzică cu Coarde',
+                icon: '🎻',
+                title: 'Concertul pentru vioară și orchestră în Re major, Op. 35',
+                author: 'Piotr Ilici Ceaikovski',
+                description: 'Partitură și știmă solistică pentru instrumente cu coarde și arcuș.',
+                correctCzu: '787',
+                correctLabel: 'Muzică pentru instrumente cu coarde',
+                hint: 'Vioara, viola, violoncelul și contrabasul fac parte din grupa 787.',
+                distractors: [
+                    { code: '786', label: 'Instrumente cu claviatură' },
+                    { code: '788', label: 'Instrumente de suflat' },
+                    { code: '789', label: 'Instrumente de percuție' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Muzică Sacră',
+                icon: '⛪',
+                title: 'Liturghia Sfântului Ioan Gură de Aur pentru cor mixt',
+                author: 'Gavriil Musicescu',
+                description: 'Cântări liturgice și compoziții corale destinate cultului religios ortodox.',
+                correctCzu: '783',
+                correctLabel: 'Muzică religioasă. Muzică bisericească',
+                hint: 'Muzica dedicată serviciului divin are propriul indice: 783.',
+                distractors: [
+                    { code: '784.4', label: 'Folclor muzical' },
+                    { code: '782', label: 'Operă și operetă' },
+                    { code: '726', label: 'Arhitectură religioasă' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Regie Teatrală',
+                icon: '🎬',
+                title: 'Arta regizorului și scenografia spectacolului contemporan',
+                author: 'Peter Brook',
+                description: 'Tehnica teatrală, spațiul scenic, decorurile, luminile și viziunea regizorală asupra textului dramatic.',
+                correctCzu: '792.02',
+                correctLabel: 'Tehnică teatrală. Regie. Scenografie',
+                hint: 'Este o subdiviziune analitică a teatrului (792) pentru regie și scenografie (.02).',
+                distractors: [
+                    { code: '791', label: 'Cinematografie' },
+                    { code: '72', label: 'Arhitectură' },
+                    { code: '75', label: 'Pictură' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Muzică de Suflat',
+                icon: '🎺',
+                title: 'Școală de interpretare la nai, flaut și clarinet',
+                author: 'Gheorghe Zamfir (Metodă)',
+                description: 'Exerciții de respirație, embușură și digitatie pentru instrumentele aerofone de suflat.',
+                correctCzu: '788',
+                correctLabel: 'Muzică pentru instrumente de suflat',
+                hint: '786 = claviatură, 787 = coarde, 788 = instrumente de suflat.',
+                distractors: [
+                    { code: '787', label: 'Instrumente cu coarde' },
+                    { code: '786', label: 'Instrumente cu claviatură' },
+                    { code: '789', label: 'Instrumente de percuție' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Muzică Simfonică',
+                icon: '🎼',
+                title: 'Simfonia nr. 9 în mi minor „Din Lumea Nouă” (Partitură generală)',
+                author: 'Antonín Dvořák',
+                description: 'Lucrare orchestrală de mari dimensiuni pentru ansamblu simfonic complet.',
+                correctCzu: '785',
+                correctLabel: 'Muzică instrumentală. Muzică simfonică',
+                hint: 'Muzica orchestrală și camerală (ansambluri instrumentale) se clasifică la 785.',
+                distractors: [
+                    { code: '782', label: 'Operă' },
+                    { code: '784', label: 'Muzică vocală' },
+                    { code: '781', label: 'Teoria muzicii' }
+                ]
+            },
+            {
+                level: 'masterand',
+                domain: 'Ceramică Artistică',
+                icon: '🏺',
+                title: 'Ceramica decorativă și arta olăritului contemporan',
+                author: 'Valentina Rusu-Ciobanu (Studii de artă)',
+                description: 'Modelarea argilei, glazurarea, arderea în cuptor și sculptura ceramică.',
+                correctCzu: '738',
+                correctLabel: 'Ceramică artistică. Olărit',
+                hint: 'Ceramica artistică este o ramură a artelor plastice tridimensionale (73).',
+                distractors: [
+                    { code: '75', label: 'Pictură' },
+                    { code: '76', label: 'Gravură' },
+                    { code: '77', label: 'Fotografie' }
+                ]
+            },
+
+            // --- NIVEL III: BIBLIOTECAR / ARHIVAR ȘEF (Indici auxiliari și combinații) ---
+            {
+                level: 'bibliotecar',
+                domain: 'Istoria Muzicii',
+                icon: '📜',
+                title: 'Istoria muzicii universale: De la Antichitate la Clasicism',
+                author: 'Ioana Ștefănescu',
+                description: 'Evoluția cronologică a stilurilor muzicale, a compozitorilor și a genurilor de-a lungul secolelor.',
+                correctCzu: '78(091)',
+                correctLabel: 'Istoria muzicii (Indice auxiliar de formă)',
+                hint: 'Indicele principal pentru muzică (78) + auxiliarul pentru istorie (091).',
+                distractors: [
+                    { code: '781(075)', label: 'Manual de teoria muzicii' },
+                    { code: '78(038)', label: 'Dicționar muzical' },
+                    { code: '7.03', label: 'Stiluri în artele plastice' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Manual Universitar',
+                icon: '📘',
+                title: 'Solfegiu și dicteu muzical: Curs universitar pentru anul I',
+                author: 'Catedra Teoria Muzicii AMTAP',
+                description: 'Material didactic structurat pe lecții și exerciții practice destinat învățământului superior muzical.',
+                correctCzu: '781(075)',
+                correctLabel: 'Teoria muzicii – Manual / Curs universitar',
+                hint: 'Auxiliarul (075) desemnează întotdeauna manuale și cursuri didactice.',
+                distractors: [
+                    { code: '781(091)', label: 'Istoria teoriei muzicii' },
+                    { code: '78(038)', label: 'Enciclopedie muzicală' },
+                    { code: '784(082)', label: 'Antologie de cântece' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Dicționar de Artă',
+                icon: '📕',
+                title: 'Dicționar enciclopedic de termeni ai artelor plastice',
+                author: 'Colectiv de autori',
+                description: 'Lucrare de referință organizată alfabetic cu definiții din pictură, sculptură, grafică și arhitectură.',
+                correctCzu: '73/76(038)',
+                correctLabel: 'Dicționar de arte plastice',
+                hint: 'Bara oblică 73/76 cuprinde artele plastice, iar (038) indică un dicționar.',
+                distractors: [
+                    { code: '78(038)', label: 'Dicționar de muzică' },
+                    { code: '75(091)', label: 'Istoria picturii' },
+                    { code: '792(075)', label: 'Manual de teatru' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Arta din R. Moldova',
+                icon: '🇲🇩',
+                title: 'Arta plastică contemporană din Republica Moldova',
+                author: 'Tudor Braga',
+                description: 'Studiu critic asupra artiștilor plastici basarabeni din a doua jumătate a secolului XX și începutul sec. XXI.',
+                correctCzu: '73/76(478)',
+                correctLabel: 'Arte plastice în Republica Moldova',
+                hint: 'Indicele auxiliar geografic pentru Republica Moldova este (478).',
+                distractors: [
+                    { code: '78(478)', label: 'Muzica în Republica Moldova' },
+                    { code: '792(478)', label: 'Teatrul în Republica Moldova' },
+                    { code: '75(075)', label: 'Manual de pictură' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Istoria Teatrului',
+                icon: '🎭',
+                title: 'Istoria teatrului universal: De la tragedia greacă la teatrul absurdului',
+                author: 'Ovidiu Drimba',
+                description: 'O sinteză istorică a evoluției artei spectacolului dramatic în lume.',
+                correctCzu: '792(091)',
+                correctLabel: 'Istoria teatrului',
+                hint: 'Teatru (792) combinat cu auxiliarul de istorie (091).',
+                distractors: [
+                    { code: '791(091)', label: 'Istoria cinematografiei' },
+                    { code: '792(075)', label: 'Manual de actorie' },
+                    { code: '782(091)', label: 'Istoria operei' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Istoria Cinematografiei',
+                icon: '🎞️',
+                title: 'Istoria filmului moldovenesc („Moldova-Film”)',
+                author: 'Ana-Maria Plămădeală',
+                description: 'Monografie istorică despre evoluția cinematografiei în Republica Moldova.',
+                correctCzu: '791(478)(091)',
+                correctLabel: 'Istoria cinematografiei în R. Moldova',
+                hint: 'Combină Cinematografia (791), locul (478) și forma istorică (091).',
+                distractors: [
+                    { code: '792(478)', label: 'Teatrul în R. Moldova' },
+                    { code: '77(091)', label: 'Istoria fotografiei' },
+                    { code: '791(038)', label: 'Dicționar de cinema' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Critică de Artă',
+                icon: '🧐',
+                title: 'Critica muzicală și cronica de spectacol în presa culturală',
+                author: 'Elena Mironenco',
+                description: 'Metodologia analizei critice a interpretărilor muzicale și a premierelor de operă.',
+                correctCzu: '78.072',
+                correctLabel: 'Critică muzicală. Muzicologie critică',
+                hint: 'Terminația analitică .072 indică critica de artă și teoria critică.',
+                distractors: [
+                    { code: '78(091)', label: 'Istoria muzicii' },
+                    { code: '786(075)', label: 'Manual de pian' },
+                    { code: '7.01', label: 'Estetică generală' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Stiluri Artistice',
+                icon: '🏛️',
+                title: 'Barocul și Rococo în arhitectura și pictura europeană',
+                author: 'Heinrich Wölfflin',
+                description: 'Analiza comparativă a stilurilor și curentelor artistice din secolele XVII–XVIII.',
+                correctCzu: '7.034',
+                correctLabel: 'Stiluri artistice: Renaștere, Baroc, Clasicism',
+                hint: 'Subdiviziunea 7.03 se referă la perioade și stiluri artistice.',
+                distractors: [
+                    { code: '72(075)', label: 'Manual de arhitectură' },
+                    { code: '75(038)', label: 'Dicționar de pictură' },
+                    { code: '76', label: 'Gravură' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Pictură Murală',
+                icon: '🖌️',
+                title: 'Frescele mănăstirilor medievale și pictura murală',
+                author: 'Vasile Drăguț',
+                description: 'Tehnica frescei, iconografia și conservarea picturii parietale.',
+                correctCzu: '75.052',
+                correctLabel: 'Pictură murală. Frescă',
+                hint: 'Pictura (75) cu subdiviziunea analitică .052 pentru pictură pe pereți/murală.',
+                distractors: [
+                    { code: '726', label: 'Arhitectură bisericească' },
+                    { code: '730', label: 'Sculptură' },
+                    { code: '75(038)', label: 'Dicționar de pictură' }
+                ]
+            },
+            {
+                level: 'bibliotecar',
+                domain: 'Muzicologie R. Moldova',
+                icon: '🎼',
+                title: 'Compozitori din Republica Moldova: Dicționar biobibliografic',
+                author: 'Biblioteca AMTAP',
+                description: 'Lucrare de referință cu biografiile și lista creațiilor compozitorilor autohtoni.',
+                correctCzu: '78(478)(03)',
+                correctLabel: 'Lucrare de referință despre muzica din R. Moldova',
+                hint: 'Muzică (78) + Republica Moldova (478) + Lucrări de referință (03).',
+                distractors: [
+                    { code: '781(075)', label: 'Manual de teorie muzicală' },
+                    { code: '784.4', label: 'Folclor muzical' },
+                    { code: '792(478)', label: 'Teatrul din R. Moldova' }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // STAREA JOCULUI ȘI AUDIO (Web Audio API - fără fișiere externe)
+        // =========================================================================
+        let gameState = {
+            difficulty: 'student',
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            lives: 3,
+            correctCount: 0,
+            wrongItems: [],
+            timer: null,
+            timeLeft: 100,
+            maxTimeSeconds: 22,
+            isAnswering: false,
+            soundEnabled: true
+        };
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // Acord plăcut tip harpă/pian
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'finish') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(783.99, now + 0.24);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.36);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+                    osc.start(now);
+                    osc.stop(now + 0.7);
+                }
+            } catch (e) {
+                // Ignorăm eventuale restricții audio ale browserului
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !gameState.soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', gameState.soundEnabled);
+            if (gameState.soundEnabled) playTone('click');
+        }
+
+        // =========================================================================
+        // NAVIGARE ȘI CONFIGURARE JOC
+        // =========================================================================
+        function selectDifficulty(diff) {
+            playTone('click');
+            gameState.difficulty = diff;
+
+            document.querySelectorAll('.diff-card').forEach(card => {
+                card.classList.remove('border-2', 'border-amber-400', 'bg-amber-500/15');
+                card.classList.add('border', 'border-slate-700', 'bg-slate-800/60');
+                card.querySelector('span.font-bold').classList.remove('text-amber-300');
+                card.querySelector('span.font-bold').classList.add('text-white');
+            });
+
+            const activeCard = document.getElementById(`diff-${diff}`);
+            activeCard.classList.remove('border', 'border-slate-700', 'bg-slate-800/60');
+            activeCard.classList.add('border-2', 'border-amber-400', 'bg-amber-500/15');
+            activeCard.querySelector('span.font-bold').classList.remove('text-white');
+            activeCard.querySelector('span.font-bold').classList.add('text-amber-300');
+        }
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            playTone('click');
+
+            // Filtrăm întrebările în funcție de nivelul ales
+            let pool = LIBRARY_CATALOG.filter(item => item.level === gameState.difficulty);
+
+            // Dacă nivelul e bibliotecar, putem amesteca și câteva din masterand pentru varietate
+            if (pool.length < 8) {
+                pool = [...LIBRARY_CATALOG];
+            }
+
+            gameState.questions = shuffleArray(pool).slice(0, 10);
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.lives = 3;
+            gameState.correctCount = 0;
+            gameState.wrongItems = [];
+            gameState.maxTimeSeconds = gameState.difficulty === 'student' ? 25 : (gameState.difficulty === 'masterand' ? 22 : 20);
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.add('flex');
+
+            updateHud();
+            loadQuestion();
+        }
+
+        function returnToMenu() {
+            clearInterval(gameState.timer);
+            playTone('click');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('flex');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // LOGICA ÎNTREBĂRILOR ȘI A RAFTURILOR
+        // =========================================================================
+        function updateHud() {
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('streakDisplay').textContent = `${gameState.streak}x`;
+            document.getElementById('progressDisplay').textContent = `${Math.min(gameState.currentIndex + 1, gameState.questions.length)} / ${gameState.questions.length}`;
+
+            let hearts = '';
+            for (let i = 0; i < 3; i++) {
+                hearts += i < gameState.lives ? '❤️' : '🖤';
+            }
+            document.getElementById('livesDisplay').textContent = hearts;
+        }
+
+        function loadQuestion() {
+            if (gameState.currentIndex >= gameState.questions.length || gameState.lives <= 0) {
+                endGame();
+                return;
+            }
+
+            gameState.isAnswering = false;
+            const current = gameState.questions[gameState.currentIndex];
+
+            // Resetare elemente vizuale
+            const bookContainer = document.getElementById('bookContainer');
+            bookContainer.classList.remove('animate-float-in');
+            void bookContainer.offsetWidth; // trigger reflow
+            bookContainer.classList.add('animate-float-in');
+
+            document.getElementById('domainBadge').innerHTML = `<span>${current.icon}</span> <span>${current.domain}</span>`;
+            document.getElementById('bookTitle').textContent = current.title;
+            document.getElementById('bookAuthor').textContent = current.author;
+            document.getElementById('bookDescription').textContent = current.description;
+
+            const hintBtn = document.getElementById('hintBtn');
+            const hintText = document.getElementById('hintText');
+            hintBtn.disabled = false;
+            hintBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            hintText.classList.add('hidden');
+            hintText.textContent = '';
+
+            const feedbackBanner = document.getElementById('feedbackBanner');
+            feedbackBanner.classList.add('hidden');
+
+            // Pregătire opțiuni (1 corectă + 3 distractori)
+            const allOptions = shuffleArray([
+                { code: current.correctCzu, label: current.correctLabel, isCorrect: true },
+                ...current.distractors.map(d => ({ ...d, isCorrect: false }))
+            ]);
+
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            allOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'shelf-btn rounded-2xl p-4 text-left flex items-center justify-between gap-3 cursor-pointer group';
+                btn.dataset.code = opt.code;
+                btn.dataset.correct = opt.isCorrect;
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 font-mono font-extrabold text-amber-300 text-sm sm:text-base group-hover:bg-amber-400 group-hover:text-slate-950 transition">
+                            ${opt.code}
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-200 leading-snug">
+                            ${opt.label}
+                        </span>
+                    </div>
+                    <span class="text-slate-500 group-hover:text-amber-400 transition text-lg">›</span>
+                `;
+
+                btn.addEventListener('click', () => handleAnswer(btn, opt, current));
+                optionsGrid.appendChild(btn);
+            });
+
+            updateHud();
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(gameState.timer);
+            gameState.timeLeft = 100;
+            const timerBar = document.getElementById('timerBar');
+            timerBar.style.width = '100%';
+            timerBar.className = 'timer-bar h-full bg-gradient-to-r from-amber-400 to-emerald-400';
+
+            const stepMs = 100;
+            const decrement = 100 / (gameState.maxTimeSeconds * (1000 / stepMs));
+
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft -= decrement;
+                if (gameState.timeLeft <= 0) {
+                    gameState.timeLeft = 0;
+                    timerBar.style.width = '0%';
+                    clearInterval(gameState.timer);
+                    handleTimeOut();
+                } else {
+                    timerBar.style.width = `${gameState.timeLeft}%`;
+                    if (gameState.timeLeft < 30) {
+                        timerBar.className = 'timer-bar h-full bg-red-500';
+                    } else if (gameState.timeLeft < 60) {
+                        timerBar.className = 'timer-bar h-full bg-amber-400';
+                    }
+                }
+            }, stepMs);
+        }
+
+        function useHint() {
+            if (gameState.isAnswering) return;
+            const current = gameState.questions[gameState.currentIndex];
+            const hintBtn = document.getElementById('hintBtn');
+            const hintText = document.getElementById('hintText');
+
+            playTone('click');
+            gameState.score = Math.max(0, gameState.score - 50);
+            updateHud();
+
+            hintBtn.disabled = true;
+            hintBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            hintText.textContent = `Indiciu: ${current.hint}`;
+            hintText.classList.remove('hidden');
+        }
+
+        function handleAnswer(selectedBtn, option, question) {
+            if (gameState.isAnswering) return;
+            gameState.isAnswering = true;
+            clearInterval(gameState.timer);
+
+            const allButtons = document.querySelectorAll('#optionsGrid button');
+            allButtons.forEach(b => b.disabled = true);
+
+            const feedbackBanner = document.getElementById('feedbackBanner');
+            feedbackBanner.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-500', 'text-emerald-200', 'bg-red-950/90', 'border-red-500', 'text-red-200');
+
+            if (option.isCorrect) {
+                playTone('correct');
+                selectedBtn.classList.add('shelf-correct');
+
+                const timeBonus = Math.round((gameState.timeLeft / 100) * 50);
+                const streakBonus = gameState.streak * 25;
+                const earned = 100 + timeBonus + streakBonus;
+
+                gameState.score += earned;
+                gameState.streak += 1;
+                gameState.maxStreak = Math.max(gameState.maxStreak, gameState.streak);
+                gameState.correctCount += 1;
+
+                feedbackBanner.classList.add('bg-emerald-950/90', 'border', 'border-emerald-500/60', 'text-emerald-200');
+                feedbackBanner.innerHTML = `✅ <strong>Excelent!</strong> Cota <strong>CZU ${question.correctCzu}</strong> (${question.correctLabel}) este corectă! <span class="text-amber-300">+${earned} pct</span>`;
+            } else {
+                playTone('wrong');
+                selectedBtn.classList.add('shelf-wrong');
+                gameState.streak = 0;
+                gameState.lives -= 1;
+
+                // Evidențiem răspunsul corect
+                allButtons.forEach(b => {
+                    if (b.dataset.correct === 'true') {
+                        b.classList.add('shelf-correct');
+                    }
+                });
+
+                gameState.wrongItems.push({
+                    title: question.title,
+                    correctCzu: question.correctCzu,
+                    correctLabel: question.correctLabel
+                });
+
+                feedbackBanner.classList.add('bg-red-950/90', 'border', 'border-red-500/60', 'text-red-200');
+                feedbackBanner.innerHTML = `❌ <strong>Raft greșit!</strong> Lucrarea aparține cotei <strong>CZU ${question.correctCzu}</strong> – ${question.correctLabel}.`;
+            }
+
+            updateHud();
+
+            setTimeout(() => {
+                gameState.currentIndex += 1;
+                loadQuestion();
+            }, 2200);
+        }
+
+        function handleTimeOut() {
+            if (gameState.isAnswering) return;
+            gameState.isAnswering = true;
+            playTone('wrong');
+
+            const current = gameState.questions[gameState.currentIndex];
+            gameState.streak = 0;
+            gameState.lives -= 1;
+
+            const allButtons = document.querySelectorAll('#optionsGrid button');
+            allButtons.forEach(b => {
+                b.disabled = true;
+                if (b.dataset.correct === 'true') {
+                    b.classList.add('shelf-correct');
+                }
+            });
+
+            gameState.wrongItems.push({
+                title: current.title,
+                correctCzu: current.correctCzu,
+                correctLabel: current.correctLabel
+            });
+
+            const feedbackBanner = document.getElementById('feedbackBanner');
+            feedbackBanner.classList.remove('hidden');
+            feedbackBanner.classList.add('bg-red-950/90', 'border', 'border-red-500/60', 'text-red-200');
+            feedbackBanner.innerHTML = `⏳ <strong>Timpul a expirat!</strong> Cota corectă era <strong>CZU ${current.correctCzu}</strong> (${current.correctLabel}).`;
+
+            updateHud();
+
+            setTimeout(() => {
+                gameState.currentIndex += 1;
+                loadQuestion();
+            }, 2200);
+        }
+
+        // =========================================================================
+        // ECRAN DE FINAL ȘI MODAL GHID
+        // =========================================================================
+        function endGame() {
+            clearInterval(gameState.timer);
+            playTone('finish');
+
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('flex');
+            document.getElementById('endScreen').classList.remove('hidden');
+
+            const totalAnswered = Math.max(1, gameState.currentIndex);
+            const accuracy = Math.round((gameState.correctCount / gameState.questions.length) * 100);
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('finalMaxStreak').textContent = `${gameState.maxStreak}x`;
+
+            // Stabilire titlu onorific AMTAP
+            let rankTitle = 'Stagiar la Secția Împrumut';
+            let badge = '📚';
+            if (gameState.lives <= 0 && accuracy < 40) {
+                rankTitle = 'Ucenic Arhivar (Mai consultă tabelele CZU!)';
+                badge = '📖';
+            } else if (accuracy >= 90) {
+                rankTitle = 'Director Onorific al Fondului de Arte AMTAP';
+                badge = '👑';
+            } else if (accuracy >= 70) {
+                rankTitle = 'Bibliotecar Principal – Clasificator Expert';
+                badge = '🏆';
+            } else if (accuracy >= 50) {
+                rankTitle = 'Bibliotecar Catalogator AMTAP';
+                badge = '🎼';
+            }
+
+            document.getElementById('endBadgeIcon').textContent = badge;
+            document.getElementById('endSubtitle').textContent = `Titlu obținut: ${rankTitle}`;
+
+            // Afișare fișe greșite pentru recapitulare
+            const reviewContainer = document.getElementById('reviewContainer');
+            const reviewList = document.getElementById('reviewList');
+            reviewList.innerHTML = '';
+
+            if (gameState.wrongItems.length > 0) {
+                reviewContainer.classList.remove('hidden');
+                gameState.wrongItems.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'p-2 rounded-lg bg-slate-900 border border-slate-800';
+                    li.innerHTML = `<span class="text-slate-200 font-semibold">${item.title}</span> → <span class="text-amber-400 font-mono font-bold">CZU ${item.correctCzu}</span> (${item.correctLabel})`;
+                    reviewList.appendChild(li);
+                });
+            } else {
+                reviewContainer.classList.add('hidden');
+            }
+        }
+
+        function openCzuGuide() {
+            playTone('click');
+            document.getElementById('czuModal').classList.remove('hidden');
+        }
+
+        function closeCzuGuide() {
+            playTone('click');
+            document.getElementById('czuModal').classList.add('hidden');
+        }
+
+        // Închidere modal cu tasta Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCzuGuide();
+            }
+        });
+    </script>
+</body>
+</html>
